@@ -1,0 +1,51 @@
+@startuml 05_class_repository
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+interface "JpaRepository<T, ID>" as Jpa <<Spring Data>> {
+  + findById(id : ID) : Optional<T>
+  + findAll() : List<T>
+}
+package repository {
+interface ClientRepository <<interface>> {
+}
+interface InvoiceRepository <<interface>> {
+  + findByClient(clientId : Long) : List<Invoice>
+  + findAllWithClient() : List<Invoice>
+}
+interface InvoiceLineRepository <<interface>> {
+  + findByClient(clientId : Long) : List<InvoiceLine>
+}
+interface PaymentRepository <<interface>> {
+  + findByClient(clientId : Long) : List<Payment>
+}
+}
+package entities {
+class Client
+class Invoice
+class InvoiceLine
+class Payment
+}
+note "Each interface extends JpaRepository\nwith ID = Long and T = its entity" as N
+Jpa .right. N
+Jpa <|-- ClientRepository
+Jpa <|-- InvoiceRepository
+ClientRepository -[hidden]down- InvoiceLineRepository
+InvoiceRepository -[hidden]down- PaymentRepository
+Jpa <|-- InvoiceLineRepository
+Jpa <|-- PaymentRepository
+ClientRepository ..> Client
+InvoiceRepository ..> Invoice
+InvoiceLineRepository ..> InvoiceLine
+PaymentRepository ..> Payment
+@enduml

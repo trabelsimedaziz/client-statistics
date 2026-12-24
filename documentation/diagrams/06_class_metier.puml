@@ -1,0 +1,62 @@
+@startuml 06_class_metier
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+package metier {
+interface IClientStatisticsMetier <<interface>> {
+  + getClients() : List<ClientDTO>
+  + getSummary(clientId : Long) : ClientSummaryDTO
+  + getInvoices(clientId : Long, status : InvoiceStatus) : List<ClientInvoiceDTO>
+  + getTopProducts(clientId : Long, limit : int) : List<TopProductDTO>
+  + getLoyalCustomers(limit : int) : List<LoyalCustomerDTO>
+}
+class ClientStatisticsMetierImpl {
+  - clientRepository : ClientRepository
+  - invoiceRepository : InvoiceRepository
+  - invoiceLineRepository : InvoiceLineRepository
+  - paymentRepository : PaymentRepository
+  + ClientStatisticsMetierImpl(\n        clientRepository : ClientRepository,\n        invoiceRepository : InvoiceRepository,\n        invoiceLineRepository : InvoiceLineRepository,\n        paymentRepository : PaymentRepository)
+  + getClients() : List<ClientDTO>
+  + getSummary(clientId : Long) : ClientSummaryDTO
+  + getInvoices(clientId : Long, status : InvoiceStatus) : List<ClientInvoiceDTO>
+  - calculateInvoices(clientId : Long) : List<ClientInvoiceDTO>
+  + getTopProducts(clientId : Long, limit : int) : List<TopProductDTO>
+  + getLoyalCustomers(limit : int) : List<LoyalCustomerDTO>
+  - findClient(clientId : Long) : Client
+  - checkLimit(limit : int) : void
+  - statusOf(total : BigDecimal, paid : BigDecimal) : InvoiceStatus
+  - round(amount : BigDecimal, decimals : int) : BigDecimal
+  - add(a : CurrencyAmountDTO, b : CurrencyAmountDTO) : CurrencyAmountDTO
+  - countByStatus(invoices : List<ClientInvoiceDTO>, status : InvoiceStatus) : long
+  - latest(a : LocalDate, b : LocalDate) : LocalDate
+}
+class ClientNotFoundException {
+  + ClientNotFoundException(clientId : Long)
+}
+}
+class RuntimeException <<Java>>
+package repository {
+interface ClientRepository <<interface>>
+interface InvoiceRepository <<interface>>
+interface InvoiceLineRepository <<interface>>
+interface PaymentRepository <<interface>>
+}
+IClientStatisticsMetier <|.. ClientStatisticsMetierImpl
+IClientStatisticsMetier -[hidden]right- ClientNotFoundException
+ClientStatisticsMetierImpl .up.> ClientNotFoundException : throws
+RuntimeException <|-- ClientNotFoundException
+ClientStatisticsMetierImpl --> ClientRepository
+ClientStatisticsMetierImpl --> InvoiceRepository
+ClientStatisticsMetierImpl --> InvoiceLineRepository
+ClientStatisticsMetierImpl --> PaymentRepository
+@enduml

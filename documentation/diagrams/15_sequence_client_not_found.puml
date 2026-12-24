@@ -1,0 +1,36 @@
+@startuml 15_sequence_client_not_found
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "Client\nStatistics" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "RestException\nHandler" as H
+participant "ClientStatistics\nMetierImpl" as M
+participant "Client\nRepository" as CR
+database "H2" as D
+U -> R : choose a client
+R -> A : getSummary(99)
+A -> S : GET /99/summary
+S -> M : getSummary(99)
+M -> CR : findById(99)
+CR -> D : SELECT client
+D --> CR : no row
+CR --> M : empty Optional
+M --> S : <color:#A32620>throws ClientNotFoundException
+S --> H : <color:#A32620>ClientNotFoundException
+H -> H : handleClientNotFound(e)
+H --> A : 404 + JSON (ErrorResponse)
+A --> R : Error("Client not found: 99")
+R --> U : error message
+@enduml

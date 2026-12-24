@@ -1,0 +1,58 @@
+@startuml 08_class_services
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+package services {
+interface IClientStatisticsService <<interface>> {
+  + getClients() : List<ClientDTO>
+  + getSummary(clientId : Long) : ClientSummaryDTO
+  + getInvoices(clientId : Long, status : InvoiceStatus) : List<ClientInvoiceDTO>
+  + getTopProducts(clientId : Long, limit : int) : List<TopProductDTO>
+  + getLoyalCustomers(limit : int) : List<LoyalCustomerDTO>
+}
+class ClientStatisticsServiceImpl {
+  - metier : IClientStatisticsMetier
+  + getClients() : List<ClientDTO>
+  + getSummary(clientId : Long) : ClientSummaryDTO
+  + getInvoices(clientId : Long, status : InvoiceStatus) : List<ClientInvoiceDTO>
+  + getTopProducts(clientId : Long, limit : int) : List<TopProductDTO>
+  + getLoyalCustomers(limit : int) : List<LoyalCustomerDTO>
+}
+class RestExceptionHandler {
+  + handleClientNotFound(e : ClientNotFoundException) : ErrorResponse
+  + handleWrongType(e : MethodArgumentTypeMismatchException) : ErrorResponse
+  + handleIllegalArgument(e : IllegalArgumentException) : ErrorResponse
+}
+class ErrorResponse <<record>> {
+  - status : int
+  - error : String
+  - message : String
+}
+}
+package metier {
+interface IClientStatisticsMetier <<interface>>
+class ClientNotFoundException
+}
+package "tn.iit.sales (root)" as root {
+class CorsConfig {
+  + addCorsMappings(registry : CorsRegistry) : void
+}
+}
+IClientStatisticsService <|.. ClientStatisticsServiceImpl
+ClientStatisticsServiceImpl --> IClientStatisticsMetier
+RestExceptionHandler .down.> ErrorResponse : creates
+ClientStatisticsServiceImpl -[hidden]down- RestExceptionHandler
+RestExceptionHandler .right.> ClientNotFoundException : handles
+IClientStatisticsMetier -[hidden]down- ClientNotFoundException
+ClientNotFoundException -[hidden]down- CorsConfig
+@enduml

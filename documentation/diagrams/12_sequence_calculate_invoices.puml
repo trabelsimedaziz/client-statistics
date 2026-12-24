@@ -1,0 +1,37 @@
+@startuml 12_sequence_calculate_invoices
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+participant "ClientStatistics\nMetierImpl" as M
+participant "Invoice\nRepository" as IR
+participant "InvoiceLine\nRepository" as LR
+participant "Payment\nRepository" as PR
+database "H2" as D
+[-> M : calculateInvoices(clientId)
+activate M
+M -> IR : findByClient(clientId)
+IR -> D : SELECT invoices + currency
+D --> IR : rows
+IR --> M : List<Invoice>
+M -> LR : findByClient(clientId)
+LR -> D : SELECT lines + product
+D --> LR : rows
+LR --> M : List<InvoiceLine>
+M -> PR : findByClient(clientId)
+PR -> D : SELECT payments
+D --> PR : rows
+PR --> M : List<Payment>
+M -> M : total, paid and remaining\nof each invoice, with round()
+M -> M : statusOf(total, paid)
+[<-- M : List<ClientInvoiceDTO>
+deactivate M
+@enduml

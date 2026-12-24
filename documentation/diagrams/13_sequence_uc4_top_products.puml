@@ -1,0 +1,40 @@
+@startuml 13_sequence_uc4_top_products
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "Client\nStatistics" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "ClientStatistics\nMetierImpl" as M
+participant "Client\nRepository" as CR
+participant "InvoiceLine\nRepository" as LR
+database "H2" as D
+U -> R : choose Sami
+R -> A : getTopProducts(1)
+A -> S : GET /1/top-products
+S -> M : getTopProducts(1, 5)
+M -> M : checkLimit(5)
+M -> CR : findById(1)
+CR -> D : SELECT client
+D --> CR : rows
+CR --> M : Optional<Client>
+M -> LR : findByClient(1)
+LR -> D : SELECT lines + product
+D --> LR : rows
+LR --> M : List<InvoiceLine>
+M -> M : add quantities per product,\nsort, keep the first 5
+M --> S : List<TopProductDTO>
+S --> A : 200 OK + JSON
+A --> R : data
+R --> U : bar chart
+@enduml

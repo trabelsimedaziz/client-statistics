@@ -1,0 +1,60 @@
+@startuml 04_class_entities_catalog
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+skinparam nodesep 60
+class Currency {
+  - id : Long
+  - code : String
+  - minorUnits : int
+  + Currency()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getCode() : String
+  + setCode(value : String) : void
+  + getMinorUnits() : int
+  + setMinorUnits(value : int) : void
+}
+class Product {
+  - id : Long
+  - designation : String
+  - category : Category
+  - currency : Currency
+  - unitPrice : BigDecimal
+  - stockQuantity : int
+  + Product()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getDesignation() : String
+  + setDesignation(value : String) : void
+  + getCategory() : Category
+  + setCategory(value : Category) : void
+  + getCurrency() : Currency
+  + setCurrency(value : Currency) : void
+  + getUnitPrice() : BigDecimal
+  + setUnitPrice(value : BigDecimal) : void
+  + getStockQuantity() : int
+  + setStockQuantity(value : int) : void
+}
+class Category {
+  - id : Long
+  - name : String
+  + Category()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getName() : String
+  + setName(value : String) : void
+}
+Currency "1  " -right- "0..*  " Product
+Category "1  " -up- "0..*  " Product
+@enduml

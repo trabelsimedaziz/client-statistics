@@ -1,0 +1,29 @@
+@startuml 16_deployment
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam nodeBackgroundColor #F7FAFC
+skinparam nodeBorderColor #17608F
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBackgroundColor #D6E6F0
+skinparam databaseBorderColor #17608F
+skinparam nodesep 90
+skinparam ranksep 70
+node "User's computer (localhost)" {
+  node "Web browser" as B {
+    artifact "React application" as RA
+  }
+  node "Node.js" as N {
+    artifact "Vite server\nport 5173" as V
+  }
+  node "JVM (Java 17 or higher)" as J {
+    artifact "client-statistics-backend\nSpring Boot, port 8096" as SB
+    database "H2 in memory\njdbc:h2:mem:sales" as H2
+  }
+}
+RA -down-> V : HTTP\nloads the React files
+RA -down-> SB : HTTP GET / JSON\nallowed by CORS
+SB -right-> H2 : JPA / JDBC
+@enduml

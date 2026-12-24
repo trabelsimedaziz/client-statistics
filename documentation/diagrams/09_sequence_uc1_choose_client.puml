@@ -1,0 +1,35 @@
+@startuml 09_sequence_uc1_choose_client
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "ClientStatistics\nPage" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "ClientStatistics\nMetierImpl" as M
+participant "Client\nRepository" as CR
+database "H2" as D
+U -> R : open the page
+R -> A : getClients()
+A -> S : GET /api/statistics/clients
+S -> M : getClients()
+M -> CR : findAll()
+CR -> D : SELECT clients
+D --> CR : rows
+CR --> M : List<Client>
+M -> M : keep id and name,\nsort by name
+M --> S : List<ClientDTO>
+S --> A : 200 OK + JSON
+A --> R : data
+R --> U : list of clients
+U -> R : choose a client
+@enduml

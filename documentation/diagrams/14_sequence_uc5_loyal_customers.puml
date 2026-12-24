@@ -1,0 +1,35 @@
+@startuml 14_sequence_uc5_loyal_customers
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "LoyalCustomers\nPage" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "ClientStatistics\nMetierImpl" as M
+participant "Invoice\nRepository" as IR
+database "H2" as D
+U -> R : open "Loyal customers"
+R -> A : getLoyalCustomers()
+A -> S : GET /loyal
+S -> M : getLoyalCustomers(10)
+M -> M : checkLimit(10)
+M -> IR : findAllWithClient()
+IR -> D : SELECT invoices + client
+D --> IR : rows
+IR --> M : List<Invoice>
+M -> M : count invoices per client,\nsort, give the ranks
+M --> S : List<LoyalCustomerDTO>
+S --> A : 200 OK + JSON
+A --> R : data
+R --> U : ranking table
+@enduml

@@ -1,0 +1,35 @@
+@startuml 10_sequence_uc2_summary
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "Client\nStatistics" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "ClientStatistics\nMetierImpl" as M
+participant "Client\nRepository" as CR
+database "H2" as D
+U -> R : choose Sami
+R -> A : getSummary(1)
+A -> S : GET /1/summary
+S -> M : getSummary(1)
+M -> CR : findById(1)
+CR -> D : SELECT client
+D --> CR : rows
+CR --> M : Optional<Client>
+ref over M, CR, D : calculateInvoices(1)\n(see the shared sequence)
+M -> M : add amounts per currency,\ncountByStatus()
+M --> S : ClientSummaryDTO
+S --> A : 200 OK + JSON
+A --> R : data
+R --> U : summary cards
+@enduml

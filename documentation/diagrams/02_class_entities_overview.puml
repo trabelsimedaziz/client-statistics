@@ -1,0 +1,67 @@
+@startuml 02_class_entities_overview
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+skinparam nodesep 80
+skinparam ranksep 60
+class Client {
+  - id : Long
+  - name : String
+  - email : String
+}
+class Invoice {
+  - id : Long
+  - number : String
+  - issuedOn : LocalDate
+  - client : Client
+  - currency : Currency
+}
+class InvoiceLine {
+  - id : Long
+  - invoice : Invoice
+  - product : Product
+  - quantity : int
+  - unitPrice : BigDecimal
+}
+class Currency {
+  - id : Long
+  - code : String
+  - minorUnits : int
+}
+class Payment {
+  - id : Long
+  - invoice : Invoice
+  - paidOn : LocalDate
+  - amount : BigDecimal
+}
+class Product {
+  - id : Long
+  - designation : String
+  - category : Category
+  - currency : Currency
+  - unitPrice : BigDecimal
+  - stockQuantity : int
+}
+class Category {
+  - id : Long
+  - name : String
+}
+Client "1  " -right- "0..*  " Invoice
+Invoice "1  " *-right- "1..*  " InvoiceLine
+Invoice "1  " -down- "0..*  " Payment
+Client -[hidden]down- Payment
+Invoice "0..*  " -down- "1  " Currency
+InvoiceLine "0..*  " -down- "1  " Product
+Currency "1  " -right- "0..*  " Product
+Product "0..*  " -down- "1  " Category
+@enduml

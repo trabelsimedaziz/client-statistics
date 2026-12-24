@@ -1,0 +1,26 @@
+@startuml 01_use_case
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+left to right direction
+skinparam usecaseBackgroundColor #F7FAFC
+skinparam usecaseBorderColor #17608F
+skinparam rectangleBorderColor #8A98A5
+actor "Sales\ncoordinator" as U
+rectangle "Activity 6: client-related statistics" {
+  usecase "UC2. View the client summary\n(revenue, outstanding payments)" as UC2
+  usecase "UC3. View paid, partially paid\nand unpaid invoices" as UC3
+  usecase "UC4. View the most\nrequested products" as UC4
+  usecase "UC5. View the most\nloyal customers" as UC5
+  usecase "UC1. Choose a client" as UC1
+}
+U -- UC2
+U -- UC3
+U -- UC4
+U -- UC5
+UC2 ..> UC1 : <<include>>
+UC3 ..> UC1 : <<include>>
+UC4 ..> UC1 : <<include>>
+@enduml

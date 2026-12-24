@@ -1,0 +1,67 @@
+@startuml 07_class_metier_dto
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+package metier.dto {
+class ClientSummaryDTO <<record>> {
+  - clientId : Long
+  - clientName : String
+  - amounts : List<CurrencyAmountDTO>
+  - paidInvoices : long
+  - partiallyPaidInvoices : long
+  - unpaidInvoices : long
+}
+class CurrencyAmountDTO <<record>> {
+  - currency : String
+  - revenue : BigDecimal
+  - paid : BigDecimal
+  - outstanding : BigDecimal
+}
+class ClientInvoiceDTO <<record>> {
+  - invoiceId : Long
+  - number : String
+  - issuedOn : LocalDate
+  - currency : String
+  - total : BigDecimal
+  - paid : BigDecimal
+  - remaining : BigDecimal
+  - status : InvoiceStatus
+}
+enum InvoiceStatus <<enumeration>> {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+class ClientDTO <<record>> {
+  - id : Long
+  - name : String
+}
+class TopProductDTO <<record>> {
+  - productId : Long
+  - designation : String
+  - quantity : long
+}
+class LoyalCustomerDTO <<record>> {
+  - rank : int
+  - clientId : Long
+  - clientName : String
+  - invoiceCount : long
+  - lastPurchase : LocalDate
+}
+}
+ClientSummaryDTO *-down- "0..*" CurrencyAmountDTO : amounts
+ClientInvoiceDTO -down-> "1" InvoiceStatus : status
+CurrencyAmountDTO -[hidden]down- TopProductDTO
+InvoiceStatus -[hidden]down- LoyalCustomerDTO
+TopProductDTO -[hidden]left- ClientDTO
+@enduml

@@ -1,0 +1,83 @@
+@startuml 03_class_entities_sales
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F7FAFC
+skinparam classHeaderBackgroundColor #D6E6F0
+skinparam classBorderColor #17608F
+skinparam packageBorderColor #8A98A5
+hide circle
+hide empty members
+skinparam nodesep 60
+class Client {
+  - id : Long
+  - name : String
+  - email : String
+  + Client()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getName() : String
+  + setName(value : String) : void
+  + getEmail() : String
+  + setEmail(value : String) : void
+}
+class Invoice {
+  - id : Long
+  - number : String
+  - issuedOn : LocalDate
+  - client : Client
+  - currency : Currency
+  + Invoice()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getNumber() : String
+  + setNumber(value : String) : void
+  + getIssuedOn() : LocalDate
+  + setIssuedOn(value : LocalDate) : void
+  + getClient() : Client
+  + setClient(value : Client) : void
+  + getCurrency() : Currency
+  + setCurrency(value : Currency) : void
+}
+class InvoiceLine {
+  - id : Long
+  - invoice : Invoice
+  - product : Product
+  - quantity : int
+  - unitPrice : BigDecimal
+  + InvoiceLine()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getInvoice() : Invoice
+  + setInvoice(value : Invoice) : void
+  + getProduct() : Product
+  + setProduct(value : Product) : void
+  + getQuantity() : int
+  + setQuantity(value : int) : void
+  + getUnitPrice() : BigDecimal
+  + setUnitPrice(value : BigDecimal) : void
+}
+class Payment {
+  - id : Long
+  - invoice : Invoice
+  - paidOn : LocalDate
+  - amount : BigDecimal
+  + Payment()
+  + getId() : Long
+  + setId(value : Long) : void
+  + getInvoice() : Invoice
+  + setInvoice(value : Invoice) : void
+  + getPaidOn() : LocalDate
+  + setPaidOn(value : LocalDate) : void
+  + getAmount() : BigDecimal
+  + setAmount(value : BigDecimal) : void
+}
+Client "1  " -right- "0..*  " Invoice
+Client -[hidden]down- Payment
+Invoice "1  " *-down- "1..*  " InvoiceLine
+Invoice "1  " -down- "0..*  " Payment
+@enduml

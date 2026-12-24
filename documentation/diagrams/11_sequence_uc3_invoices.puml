@@ -1,0 +1,37 @@
+@startuml 11_sequence_uc3_invoices
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #44525F
+skinparam defaultFontSize 13
+skinparam ParticipantPadding 2
+skinparam sequenceParticipantBackgroundColor #D6E6F0
+skinparam sequenceParticipantBorderColor #17608F
+skinparam sequenceLifeLineBorderColor #8A98A5
+skinparam responseMessageBelowArrow false
+hide footbox
+autonumber
+actor "Sales\ncoordinator" as U
+participant "Client\nStatistics" as R
+participant "clientStatistics\nApi.js" as A
+participant "ClientStatistics\nServiceImpl" as S
+participant "ClientStatistics\nMetierImpl" as M
+participant "Client\nRepository" as CR
+database "H2" as D
+U -> R : choose Sami
+R -> A : getInvoices(1)
+A -> S : GET /1/invoices
+S -> M : getInvoices(1, null)
+M -> CR : findById(1)
+CR -> D : SELECT client
+D --> CR : rows
+CR --> M : Optional<Client>
+ref over M, CR, D : calculateInvoices(1)\n(see the shared sequence)
+M --> S : List<ClientInvoiceDTO>
+S --> A : 200 OK + JSON
+A --> R : data
+R --> U : invoice table
+U -> R : choose a status
+R -> R : InvoiceTable filters\nthe loaded invoices
+R --> U : filtered table
+@enduml
